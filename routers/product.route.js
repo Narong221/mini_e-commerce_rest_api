@@ -15,7 +15,7 @@ router.get("/product{/:id}",  async (req, res) => {
     if (categoryId) {
         try {
             const [rows] = await pool.query(
-                "SELECT * FROM product WHERE category_id = ?",
+                "SELECT * FROM products WHERE category_id = ?",
                 [categoryId]
             );
             res.json(rows);
@@ -30,7 +30,7 @@ router.get("/product{/:id}",  async (req, res) => {
     if (product_name !== undefined) {
         try {
         const [rows] = await pool.query(
-            "SELECT * FROM product WHERE name = ?",
+            "SELECT * FROM products WHERE name = ?",
             [product_name]
         );
         res.status(200).json(rows);
@@ -46,7 +46,7 @@ router.get("/product{/:id}",  async (req, res) => {
     if (product_id !== undefined) {
         try {
         const [rows] = await pool.query(
-            "SELECT * FROM product WHERE id = ?",
+            "SELECT * FROM products WHERE id = ?",
             [product_id]
         );
 
@@ -64,7 +64,7 @@ router.get("/product{/:id}",  async (req, res) => {
     if (min_price !== undefined && max_price !== undefined) {
         try {
         const [rows] = await pool.query(
-            "SELECT * FROM product WHERE price BETWEEN ? AND ?",
+            "SELECT * FROM products WHERE price BETWEEN ? AND ?",
             [min_price, max_price]
         );
 
@@ -82,7 +82,7 @@ router.get("/product{/:id}",  async (req, res) => {
     if (product_id === undefined && product_name === undefined && min_price === undefined && max_price === undefined
          && categoryId === undefined) {
          const [rows] = await pool.query(
-            "SELECT * FROM product"
+            "SELECT * FROM products"
         );
         res.status(200).json(rows);
 
