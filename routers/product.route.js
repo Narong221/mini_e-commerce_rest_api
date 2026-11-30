@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/database.js");
+const authenticate = require("../middleware/auth.middleware.js");
 
 
 router.get("/product{/:id}",  async (req, res) => {
@@ -67,7 +68,7 @@ router.get("/product{/:id}",  async (req, res) => {
     }
     res.status(200).json(product_list);
 });
-router.post("/create_product", async (req, res) => {
+router.post("/create_product", authenticate, async (req, res) => {
     let form = req.body;
 
         try {
@@ -89,7 +90,7 @@ router.post("/create_product", async (req, res) => {
         });
     }
 });
-router.put("/update_product", async (req, res) => {
+router.put("/update_product", authenticate, async (req, res) => {
     let form = req.body;
 
     try {
@@ -111,7 +112,7 @@ router.put("/update_product", async (req, res) => {
         });
     }
 });
-router.delete("/delete_product", async (req, res) => {
+router.delete("/delete_product", authenticate, async (req, res) => {
     let form = req.body;
     try {
         const [result] = await pool.query(
