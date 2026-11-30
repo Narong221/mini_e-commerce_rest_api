@@ -1,10 +1,26 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { authenticate } = require("../middleware/auth.middleware.js");
 
 const pool = require("../config/database");
 
 const router = express.Router();
+router.get("/profile", authenticate, async (req, res) => {
+    const userId = req.user.id;
+
+    try {
+        const [rows] = await pool.query("SELECT id, name, email, role FROM users WHERE id = ?", [userId]);
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        return res.json(rows[0]);
+    } catch (error) {
+        return res.status(500).json({ message: "Error fetching user profile", error: error.message });
+    }
+});
 
 router.post("/register", async (req, res) => {
     try {
@@ -110,6 +126,11 @@ router.post("/login", async (req, res) => {
             message: "Database error"
         });
     }
+});
+router.post("/logout", (req, res) => {
+    res.json({
+        message: "Logout successful"
+    });
 });
 
 module.exports = router;

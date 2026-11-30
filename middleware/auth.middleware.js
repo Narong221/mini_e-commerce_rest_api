@@ -33,4 +33,17 @@ const authenticate = (req, res, next) => {
     }
 };
 
-module.exports = authenticate;
+const requireadmin = (req, res, next) => {
+    if (req.user && req.user.role === "admin") {
+        next();
+    } else {
+        return res.status(403).json({
+            message: "Access denied. Admin privileges required."
+        });
+    }
+};
+
+module.exports = {
+    authenticate,
+    requireadmin
+};
