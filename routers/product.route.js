@@ -47,7 +47,7 @@ router.get("/product{/:id}",  async (req, res) => {
 
     if (product_id === undefined && category === undefined && min_price === undefined && max_price === undefined) {
          const [rows] = await pool.query(
-            "SELECT * FROM product1"
+            "SELECT * FROM product"
         );
         res.status(200).json(rows);
 
@@ -70,22 +70,30 @@ router.get("/product{/:id}",  async (req, res) => {
 router.post("/create_product", async (req, res) => {
     let form = req.body;
 
+        try {
         const [result] = await pool.query(
             "INSERT INTO product (name, cost, price) VALUES (?, ?, ?)",
             [form.name, form.cost, form.price]
         );
-
+        
         res.status(201).json({
             id: result.insertId,
             name: form.name,
             cost: form.cost,
             price: form.price
         });
-})
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Database error"
+        });
+    }
+});
 router.put("/update_product", async (req, res) => {
     let form = req.body;
 
-    const [result] = await pool.query(
+    try {
+        const [result] = await pool.query(
             "UPDATE product SET name = ?, cost = ?, price = ? WHERE id = ?",
             [form.name, form.cost, form.price, form.id]
         );
@@ -96,17 +104,29 @@ router.put("/update_product", async (req, res) => {
             cost: form.cost,
             price: form.price
         });
-})
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Database error"
+        });
+    }
+});
 router.delete("/delete_product", async (req, res) => {
     let form = req.body;
-    const [result] = await pool.query(
-        "DELETE FROM product WHERE id = ?",
-        [form.id]
-    );
+    try {
+        const [result] = await pool.query(
+            "DELETE FROM product WHERE id = ?",
+            [form.id]
+        );
 
-    res.status(200).json({
-        status: "Product deleted successfully ID: " + form.id
-        
-    });
+        res.status(200).json({
+            status: "Product deleted successfully ID: " + form.id
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: "Database error"
+        });
+    }
 });
 module.exports = router;
