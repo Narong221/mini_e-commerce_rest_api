@@ -1,5 +1,8 @@
 const express = require("express");
 const path = require("path");
+
+
+const authRoutes = require("./routes/auth.routes");
 const route = require("./routers/product.route.js");
 
 
@@ -7,6 +10,7 @@ const app = express();
 app.use(express.json());
 
 app.use("/api", route);
+app.use("/api/auth", authRoutes);
 // 404 not found handler
 app.use((req, res) => {
     const filePath = path.join(__dirname, "public", "404.html");
