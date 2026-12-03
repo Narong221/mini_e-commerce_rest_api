@@ -10,7 +10,7 @@ router.get("/profile", authenticate, async (req, res) => {
     const userId = req.user.id;
 
     try {
-        const [rows] = await pool.query("SELECT id, name, email, role FROM users WHERE id = ?", [userId]);
+        const [rows] = await pool.query("SELECT id, name, email, role, created_at FROM users WHERE id = ?", [userId]);
 
         if (rows.length === 0) {
             return res.status(404).json({ message: "User not found" });
@@ -24,7 +24,7 @@ router.get("/profile", authenticate, async (req, res) => {
 
 router.post("/register", async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name    , email , password } = req.body;
 
         if (!name || !email || !password ) {
             return res.status(400).json({
@@ -50,9 +50,9 @@ router.post("/register", async (req, res) => {
 
         const [result] = await pool.query(
             `INSERT INTO users
-             (name, email, password, role)
-             VALUES (?, ?, ?, ?)`,
-            [name, email, hashedPassword, "user"]
+             (name, email, password, role, created_at)
+             VALUES (?, ?, ?, ?, NOW())`,
+            [name, email, hashedPassword, "admin"]
         );
 
         res.status(201).json({
