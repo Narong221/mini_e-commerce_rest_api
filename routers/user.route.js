@@ -47,21 +47,43 @@ router.get("/users{/:id}", authenticate, requireadmin, async (req, res) => {
 });
 
 
+
 router.put("/users/:id", authenticate, requireadmin, async (req, res) => {
     const userId = req.params.id;
     const { name, email, password, role } = req.body;
+
     try {
-        const [result] = await pool.query("UPDATE users SET name = ?, email = ?, password = ?, role = ? WHERE id = ?", [name, email, password, role, userId]);
-        res.status(201).json({ message: "User updated successfully",
-                                id: userId, 
-                                name: name,
-                                email: email,
-                                role: role
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const [result] = await pool.query(
+            `UPDATE users 
+             SET name = ?, email = ?, password = ?, role = ? 
+             WHERE id = ?`,
+            [name, email, hashedPassword, role, userId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "User updated successfully",
+            id: userId,
+            name,
+            email,
+            role
         });
+
     } catch (error) {
-        res.status(500).json({ message: "Error updating user", error: error.message });
+        res.status(500).json({
+            message: "Error updating user",
+            error: error.message
+        });
     }
 });
+
 
 
 router.delete("/users/:id", authenticate, requireadmin, async (req, res) => {

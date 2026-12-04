@@ -52,7 +52,7 @@ router.post("/register", async (req, res) => {
             `INSERT INTO users
              (name, email, password, role, created_at)
              VALUES (?, ?, ?, ?, NOW())`,
-            [name, email, hashedPassword, "admin"]
+            [name, email, hashedPassword, "user"]
         );
 
         res.status(201).json({

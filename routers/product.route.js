@@ -3,106 +3,62 @@ const router = express.Router();
 const pool = require("../config/database.js");
 const {authenticate,requireadmin} = require("../middleware/auth.middleware.js");
 
-
-router.get("/product{/:id}",  async (req, res) => {
-    let product_name = req.query.name;
-    let min_price = req.query.min_price;
-    let max_price = req.query.max_price;
-    let product_id = req.params.id;
+// get all products filter by id , name , category_id and Display product information with category details
+router.get("/products{/:id}", async (req, res) => {
+    const productId = req.params.id;
+    const name = req.query.name;
     const categoryId = req.query.category_id;
 
-    // Filter products by category
-    if (categoryId) {
-        try {
+    try {
+        // Fetch product by ID
+        if (productId !== undefined) {
             const [rows] = await pool.query(
-                "SELECT * FROM products WHERE category_id = ?",
-                [categoryId]
+                `SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category_name
+                 FROM products p
+                 JOIN categories c ON p.category_id = c.id
+                 WHERE p.id = ?`,
+                [productId]
             );
             res.json(rows);
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                message: "Database error"
-            });
+        } else {
+            // Fetch products by name 
+            if (name !== undefined) {
+                const [rows] = await pool.query(
+                    `SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category_name
+                     FROM products p
+                     JOIN categories c ON p.category_id = c.id
+                     WHERE p.name LIKE ?`,
+                    [`%${name}%`]
+                );
+                res.json(rows);
+            }
+            // Fetch products by category_id
+            else if (categoryId !== undefined) {
+                const [rows] = await pool.query(
+                    `SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category_name
+                     FROM products p
+                     JOIN categories c ON p.category_id = c.id
+                     WHERE p.category_id = ?`,
+                    [categoryId]
+                );
+                res.json(rows);
+            }
+            // Fetch all products
+            else {
+                const [rows] = await pool.query(
+                    `SELECT p.id, p.name, p.description, p.price, p.stock, p.image, c.name AS category_name
+                     FROM products p
+                     JOIN categories c ON p.category_id = c.id`
+                );
+                res.json(rows);
+            }
         }
-    }
-
-    if (product_name !== undefined) {
-        try {
-        const [rows] = await pool.query(
-            "SELECT * FROM products WHERE name = ?",
-            [product_name]
-        );
-        res.status(200).json(rows);
-        } catch (error) {
+    } catch (error) {
         console.error(error);
         res.status(500).json({
             message: "Database error"
         });
-        }
     }
-
-
-    if (product_id !== undefined) {
-        try {
-        const [rows] = await pool.query(
-            "SELECT * FROM products WHERE id = ?",
-            [product_id]
-        );
-
-        res.status(200).json(rows);
-        } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            message: "Database error"
-        });
-        }
-    }
-
-
-    if (min_price !== undefined && max_price !== undefined) {
-        try {
-        const [rows] = await pool.query(
-            "SELECT * FROM products WHERE price BETWEEN ? AND ?",
-            [min_price, max_price]
-        );
-
-        res.status(200).json(rows);
-        } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            message: "Database error"
-        });
-        }
-    }
-
-
-    if (product_id === undefined && product_name === undefined && min_price === undefined && max_price === undefined
-         && categoryId === undefined) {
-         const [rows] = await pool.query(
-            "SELECT * FROM products"
-        );
-        res.status(200).json(rows);
-
-        // try {
-        // const [rows] = await pool.query(
-        //     "SELECT * FROM product"
-        // );
-
-        // res.status(200).json(rows);
-        // } catch (error) {
-        // console.error(error);
-
-        // res.status(500).json({
-        //     message: "Database error"
-        // });
-        // }
-    }
-
-    res.status(200).json(product_list);
-
 
 });
 
@@ -111,7 +67,7 @@ router.post("/create_product", authenticate, requireadmin, async (req, res) => {
        
     try {
         const [result] = await pool.query(
-            "INSERT INTO product (name, description, price, stock, image, category_id ) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO products (name, description, price, stock, image, category_id ) VALUES (?, ?, ?, ?, ?, ?)",
             [form.name, form.description, form.price, form.stock, form.image, form.category_id]
         );
         
@@ -138,7 +94,7 @@ router.put("/update_product", authenticate, requireadmin, async (req, res) => {
 
     try {
         const [result] = await pool.query(
-            "UPDATE product SET name = ?, description = ?, price = ?, stock = ?,image = ? ,category_id = ? WHERE id = ?",
+            "UPDATE products SET name = ?, description = ?, price = ?, stock = ?,image = ? ,category_id = ? WHERE id = ?",
             [form.name, form.description, form.price, form.stock, form.image, form.category_id, form.id]
         );
 
@@ -160,7 +116,7 @@ router.delete("/delete_product", authenticate, requireadmin, async (req, res) =>
     let form = req.body;
     try {
         const [result] = await pool.query(
-            "DELETE FROM product WHERE id = ?",
+            "DELETE FROM products WHERE id = ?",
             [form.id]
         );
 

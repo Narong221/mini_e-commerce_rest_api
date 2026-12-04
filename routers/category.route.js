@@ -8,8 +8,8 @@ router.post("/create_category", authenticate, requireadmin, async (req, res) => 
     const { id, name, description, created_at } = req.body;
     try {
         const [result] = await pool.query(
-            `INSERT INTO category (id, name, description, created_at) VALUES (?, ?, ?, ?)`,
-            [id, name, description, new Date().toISOString().slice(0, 19).replace("T", " ")]
+            `INSERT INTO categories ( name, description, created_at) VALUES ( ?, ?, ?)`,
+            [ name, description, new Date().toISOString().slice(0, 19).replace("T", " ")]
         );
         res.status(201).json({
             id: result.insertId,
@@ -31,7 +31,7 @@ router.get("/categories{/:id}", async (req, res) => {
 
     if (categoryId === undefined) {
         try {
-            const [rows] = await pool.query("SELECT * FROM category");
+            const [rows] = await pool.query("SELECT * FROM categories");
             res.json(rows);
         } catch (error) {
             console.error(error);
@@ -41,7 +41,7 @@ router.get("/categories{/:id}", async (req, res) => {
         }
     } else {
         try {
-            const [rows] = await pool.query("SELECT * FROM category WHERE id = ?", [categoryId]);
+            const [rows] = await pool.query("SELECT * FROM categories WHERE id = ?", [categoryId]);
             res.json(rows);
         } catch (error) {
             console.error(error);
@@ -57,7 +57,7 @@ router.put("/categories/:id", authenticate, requireadmin, async (req, res) => {
     const { name, description, created_at } = req.body;
     try {
         const [result] = await pool.query(
-            `UPDATE category SET name = ?, description = ?, created_at = ? WHERE id = ?`,
+            `UPDATE categories SET name = ?, description = ?, created_at = ? WHERE id = ?`,
             [name, description, new Date().toISOString().slice(0, 19).replace("T", " "), categoryId]
         );
         res.status(201).json({
@@ -76,28 +76,21 @@ router.put("/categories/:id", authenticate, requireadmin, async (req, res) => {
     }
 });
 
-// delete category
+// delete category and cannot delete if there are products associated with it
 router.delete("/categories/:id", authenticate, requireadmin, async (req, res) => {
     const categoryId = req.params.id;
     try {
-        const [result] = await pool.query("DELETE FROM category WHERE id = ?", [categoryId]);
-        res.status(200).json({
-            message: "Category deleted successfully" + " ID: " + categoryId
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: "Database error"
-        });
-    }
-    // Check if there are any products associated with the category before deleting
-    try {
-        const [productRows] = await pool.query("SELECT * FROM product WHERE category_id = ?", [categoryId]);
-        if (productRows.length > 0) {
+        const [products] = await pool.query("SELECT * FROM products WHERE category_id = ?", [categoryId]);
+        if (products.length > 0) {
             return res.status(400).json({
                 message: "Cannot delete category with associated products"
             });
         }
+        const [result] = await pool.query("DELETE FROM categories WHERE id = ?", [categoryId]);
+        res.status(200).json({
+            message: "Category deleted successfully",
+            id: categoryId
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -105,5 +98,4 @@ router.delete("/categories/:id", authenticate, requireadmin, async (req, res) =>
         });
     }
 });
-
 module.exports = router;
