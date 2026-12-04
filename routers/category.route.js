@@ -4,7 +4,6 @@ const pool = require("../config/database.js");
 const {authenticate,requireadmin} = require("../middleware/auth.middleware.js");
 
 // Create category
-// createed_at is automatically set to current timestamp
 router.post("/create_category", authenticate, requireadmin, async (req, res) => {
     const { id, name, description, created_at } = req.body;
     try {
