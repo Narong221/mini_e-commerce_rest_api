@@ -5,7 +5,7 @@ const {authenticate,requireadmin} = require("../middleware/auth.middleware.js");
 
 // Create category
 router.post("/create_category", authenticate, requireadmin, async (req, res) => {
-    const { id, name, description, created_at } = req.body;
+    const {  name, description, created_at } = req.body;
     try {
         const [result] = await pool.query(
             `INSERT INTO categories ( name, description, created_at) VALUES ( ?, ?, now())`,
