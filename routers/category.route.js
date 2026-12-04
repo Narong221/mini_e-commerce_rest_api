@@ -4,18 +4,19 @@ const pool = require("../config/database.js");
 const {authenticate,requireadmin} = require("../middleware/auth.middleware.js");
 
 // Create category
+// createed_at is automatically set to current timestamp
 router.post("/create_category", authenticate, requireadmin, async (req, res) => {
     const { id, name, description, created_at } = req.body;
     try {
         const [result] = await pool.query(
-            `INSERT INTO categories ( name, description, created_at) VALUES ( ?, ?, ?)`,
-            [ name, description, new Date().toISOString().slice(0, 19).replace("T", " ")]
+            `INSERT INTO categories ( name, description, created_at) VALUES ( ?, ?, now())`,
+            [ name, description, created_at]
         );
         res.status(201).json({
             id: result.insertId,
             name: name,
             description: description,
-            created_at: new Date().toISOString().slice(0, 19).replace("T", " ")
+            created_at: created_at
         });
     } catch (error) {
         console.error(error);
@@ -23,6 +24,7 @@ router.post("/create_category", authenticate, requireadmin, async (req, res) => 
             message: "Database error"
         });
     }
+        
 });
 
 // get all categories
@@ -57,8 +59,8 @@ router.put("/categories/:id", authenticate, requireadmin, async (req, res) => {
     const { name, description, created_at } = req.body;
     try {
         const [result] = await pool.query(
-            `UPDATE categories SET name = ?, description = ?, created_at = ? WHERE id = ?`,
-            [name, description, new Date().toISOString().slice(0, 19).replace("T", " "), categoryId]
+            `UPDATE categories SET name = ?, description = ?, created_at = now() WHERE id = ?`,
+            [name, description, categoryId]
         );
         res.status(201).json({
             message: "Category updated successfully",
